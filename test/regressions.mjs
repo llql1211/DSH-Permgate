@@ -11038,6 +11038,23 @@ group('26. 会话记录的编码（recordedEncoding）：edit/insert/write 的�
     /const moved = React\.useRef\(false\)/.test(cli)
     && /onClick: \(\) => \{ if \(!moved\.current\) setMin\(false\) \}/.test(cli))
 
+  // ── 27c. fork：多弹窗错位堆叠，先来者居上 ──────────────────────
+  ok('★ 弹窗按到达顺序下发堆叠位（下标/总数 + 步长与上限）',
+    cli.includes('pending.map((p, i) => React.createElement(PgApprovalCard, { key: p.id, p: p, stackIndex: i, stackCount: pending.length },')
+    && cli.includes('const PG_STACK_STEP = 24;')
+    && cli.includes('const PG_STACK_MAX = 4;'))
+  ok('★ 先来者居上：层级随到达下标递减（zIndex = 9999 + 总数 - 下标）',
+    cli.includes('const stackZ = 9999 + (stackCount - stackIndex);')
+    && /zIndex: stackZ \}/.test(cli))
+  ok('★ 未拖动落在自己的堆叠位，拖动后仍按到达顺序定层级（复位回到堆叠位）',
+    cli.includes(": { left: 'calc(50% + ' + stackX + 'px)', top: (16 + stackY) + 'px', zIndex: stackZ },")
+    && cli.includes("transform: 'none', zIndex: stackZ"))
+  ok('★ fork：注册 system prompt 段，要求模型用简体中文写命令的 description',
+    src.includes("name: 'permgate:command-description-zh',")
+    && src.includes('write the `description` argument in Simplified Chinese (简体中文)')
+    && src.includes("if (sysPrompt && typeof sysPrompt.section === 'function')")
+    && src.includes('onDispose(sysPrompt.section({'))
+
   // ── 27b. 宿主：askUser 的超时参数 ────────────────────────────
   const ask = (() => {
     const s = src.indexOf('function askUser(')

@@ -1,5 +1,7 @@
 # dsh-permgate — DSH 权限网关
 
+> 本仓库是 [MrWeiCodes/dsh-permgate](https://github.com/MrWeiCodes/dsh-permgate) 的 fork，整体介绍与差异见 [docs/FORK_README.md](./docs/FORK_README.md)，逐版改动见 [docs/FORK_CHANGELOG.md](./docs/FORK_CHANGELOG.md)。
+
 > 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）提供的细粒度权限控制插件
 
 **🌏 中文 | [English](README_EN.md)**

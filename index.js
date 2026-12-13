@@ -1419,6 +1419,23 @@ export default {
     // 会因模块仍在解析而丢失 —— 那正是「日志里少了一条」这种最难发现的缺陷。
     loadSessionStore()
 
+    // ── fork：命令 description 用简体中文 ────────────────────────────────────
+    // 审批弹窗「意图说明」里那条命令描述是模型在发起工具调用时写进 description 参数的，
+    // 插件拿到时已是成品，事后只能翻译。故在系统提示词源头要求它用简体中文写：
+    // 一段静态 section（约 25 token/轮），服务缺失（shell/测试宿主）时静默跳过。
+    // 只影响模型怎么写 description，不改插件的判定链与配置。
+    try {
+      const sysPrompt = ctx.systemPrompt
+      if (sysPrompt && typeof sysPrompt.section === 'function') {
+        onDispose(sysPrompt.section({
+          name: 'permgate:command-description-zh',
+          order: 10300,
+          text: 'When calling a command tool (bash or pwsh), write the `description` argument in Simplified Chinese (简体中文). It is shown to the human approver.',
+          interpolate: false,
+        }))
+      }
+    } catch (e) {}
+
     // 部署级工作区根（无会话可依时的回落）。必须保证非空：isOutside 对空根判定为
     // 「非工作区外」，会让工作区外路径跳过目录闸（fail-open）。sp.workspaceRoot 理论上
     // 恒有值，但拿不到时退到进程 cwd，宁可判宽也不留空串。
